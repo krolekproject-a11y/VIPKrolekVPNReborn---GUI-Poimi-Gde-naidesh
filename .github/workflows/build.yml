@@ -12,6 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Если проект залили архивом (.zip), распаковываем его
+      - name: Unpack zip archives
+        run: |
+          find . -maxdepth 2 -name '*.zip' -not -path './.git/*' | while read -r z; do
+            echo "Unpacking $z"; unzip -q -o "$z" -d "_unzipped/$(basename "$z" .zip)"
+          done
+
       # Проект может лежать не в корне репозитория (например, в папке ScreenAI) — ищем сами
       - name: Find KrolekSupport project
         id: p
