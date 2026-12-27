@@ -16,7 +16,7 @@ jobs:
       - name: Unpack zip archives
         run: |
           find . -maxdepth 2 -name '*.zip' -not -path './.git/*' | while read -r z; do
-            d="_unzipped/$(basename "$z" .zip)"
+            d="_unzipped/$(basename "$z" .zip | tr -c 'A-Za-z0-9._\n-' '_')"
             echo "Unpacking $z"; mkdir -p "$d"; unzip -q -o "$z" -d "$d"
           done
 
@@ -29,12 +29,12 @@ jobs:
           echo "=== zip files ==="
           find . -name '*.zip' -not -path './.git/*' -exec ls -la {} \;
           echo "=================================="
-          for f in $(find . \( -name settings.gradle.kts -o -name settings.gradle \) -not -path '*/node_modules/*'); do
+          while IFS= read -r f; do
             d=$(dirname "$f")
             if [ -d "$d/app/src/main/java/com/screenai" ]; then
               echo "dir=$d" >> "$GITHUB_OUTPUT"; echo "Project: $d"; exit 0
             fi
-          done
+          done < <(find . \( -name settings.gradle.kts -o -name settings.gradle \) -not -path './.git/*')
           echo "::error::KrolekSupport project (app/src/main/java/com/screenai) not found in the repository"
           find . -maxdepth 5 -not -path './.git/*' | head -120
           exit 1
