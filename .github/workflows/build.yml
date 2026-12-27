@@ -16,7 +16,8 @@ jobs:
       - name: Unpack zip archives
         run: |
           find . -maxdepth 2 -name '*.zip' -not -path './.git/*' | while read -r z; do
-            echo "Unpacking $z"; unzip -q -o "$z" -d "_unzipped/$(basename "$z" .zip)"
+            d="_unzipped/$(basename "$z" .zip)"
+            echo "Unpacking $z"; mkdir -p "$d"; unzip -q -o "$z" -d "$d"
           done
 
       # Проект может лежать не в корне репозитория (например, в папке ScreenAI) — ищем сами
