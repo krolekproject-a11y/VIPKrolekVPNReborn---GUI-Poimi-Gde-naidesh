@@ -24,6 +24,11 @@ jobs:
       - name: Find KrolekSupport project
         id: p
         run: |
+          echo "=== settings.gradle files found ==="
+          find . \( -name 'settings.gradle*' \) -not -path './.git/*'
+          echo "=== zip files ==="
+          find . -name '*.zip' -not -path './.git/*' -exec ls -la {} \;
+          echo "=================================="
           for f in $(find . \( -name settings.gradle.kts -o -name settings.gradle \) -not -path '*/node_modules/*'); do
             d=$(dirname "$f")
             if [ -d "$d/app/src/main/java/com/screenai" ]; then
@@ -31,7 +36,7 @@ jobs:
             fi
           done
           echo "::error::KrolekSupport project (app/src/main/java/com/screenai) not found in the repository"
-          find . -maxdepth 3 -not -path './.git/*' | head -50
+          find . -maxdepth 5 -not -path './.git/*' | head -120
           exit 1
 
       - uses: actions/setup-java@v4
